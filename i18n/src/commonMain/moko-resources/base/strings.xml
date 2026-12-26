@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Folivai</string>
+    <string name="app_name" translatable="false">Atreides</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>
@@ -342,7 +342,7 @@
     <string name="book_import_offline">Can't reach Open Library. Import the file again when you are online, and it goes on where it stopped.</string>
     <string name="book_import_info">Export your library there first: on Goodreads under My Books, Import and export; on StoryGraph under Manage account. Then choose the CSV file here. Titles and ISBNs are looked up on Open Library, nothing else is sent.</string>
     <string name="book_file_missing">Book not found: %s</string>
-    <string name="pdf_locked">This PDF is locked with a password, so Folivai can\'t open it</string>
+    <string name="pdf_locked">This PDF is locked with a password, so Atreides can\'t open it</string>
     <string name="book_folder_not_set">Choose the folder with your books in Settings, under Books</string>
     <string name="book_folder_missing">The book folder can\'t be opened. Choose it again in Settings, under Books</string>
     <string name="pref_category_books">Books</string>
@@ -365,7 +365,7 @@
     <string name="dropbox_sync_failed">Some books couldn\'t be added. Books left: %d</string>
     <string name="dropbox_sync_use_mobile_data">Use mobile data</string>
     <string name="dropbox_logout_summary">Books downloaded from Dropbox are deleted from this device. Your Dropbox and your reading progress stay as they are.</string>
-    <string name="dropbox_info">Folivai can only read your Dropbox, never change it. The covers and the last book you opened stay on this device, so you can pick up where you left off.</string>
+    <string name="dropbox_info">Atreides can only read your Dropbox, never change it. The covers and the last book you opened stay on this device, so you can pick up where you left off.</string>
     <string name="pref_category_downloads">Downloads</string>
     <string name="pref_category_tracking">Tracking</string>
     <string name="pref_category_advanced">Advanced</string>
@@ -558,7 +558,7 @@
     <!-- Extension store -->
     <string name="extensionStores">Extension stores</string>
     <string name="novel_extensions_empty_title">Read web novels</string>
-    <string name="novel_extensions_empty_info">Folivai can use the novel extensions of LNReader. Its community makes them for sites in many languages.</string>
+    <string name="novel_extensions_empty_info">Atreides can use the novel extensions of LNReader. Its community makes them for sites in many languages.</string>
     <string name="novel_extensions_add_official">Add LNReader\'s extensions</string>
     <string name="novel_extensions_add_link">Use another link</string>
     <string name="novel_repositories">Novel repositories</string>
@@ -783,7 +783,7 @@
     <string name="pref_auto_update_manga_on_mark_read">Update progress when marked as read</string>
     <string name="services">Trackers</string>
     <string name="tracking_info">One-way sync to update the chapter progress in external tracker services. Set up tracking for individual entries from their tracking button.</string>
-    <string name="novelupdates_info">NovelUpdates has no official app access, so Folivai reads its pages with your login. Log in on its page, then go back to finish. Only Novel entries can use it, and chapter progress is kept as a line in your notes there.</string>
+    <string name="novelupdates_info">NovelUpdates has no official app access, so Atreides reads its pages with your login. Log in on its page, then go back to finish. Only Novel entries can use it, and chapter progress is kept as a line in your notes there.</string>
     <string name="novelupdates_login_incomplete">Not logged in to NovelUpdates yet</string>
     <string name="novelupdates_login_expired">NovelUpdates: log in again in Settings > Tracking</string>
     <string name="tracking_not_available">No tracker supports this type</string>
