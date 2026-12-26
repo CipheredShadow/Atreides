@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./.github/assets/logo.svg" alt="Folivai logo" width="96"/>
+<img src="./.github/assets/logo.svg" alt="Atreides logo" width="96"/>
 
-# Folivai
+# Atreides
 
 **Manga, novels and books in one Android app.**<br>
 Read them, keep your place, and track them where you already do.
@@ -31,7 +31,7 @@ Manga, novels and books each have their own tab, progress and trackers. Manga co
 | **Books** | EPUB and PDF files from a folder on your phone or from your Dropbox |
 | **Paper books** | Look one up on Open Library, then time your reading and log pages |
 
-Folivai comes with no extensions and no content. You add your own.
+Atreides comes with no extensions and no content. You add your own.
 
 ### A reader made for text
 
@@ -53,15 +53,15 @@ There is also a yearly goal, a daily reading streak, half-star ratings, statisti
 
 ### Bring your library
 
-Folivai restores `.tachibk` backups from Mihon. It installs next to Mihon as a separate app.
+Atreides restores `.tachibk` backups from Mihon. It installs next to Mihon as a separate app.
 
 ## Get it
 
 There is no release to download yet. To build it you need JDK 21 and the Android SDK:
 
 ```sh
-git clone https://github.com/Practicedip13/folivai.git
-cd folivai
+git clone https://github.com/Practicedip13/Atreides.git
+cd Atreides
 ./gradlew :app:assembleDebug
 ```
 
@@ -71,23 +71,23 @@ If you publish your own version, register it with [Dropbox](https://www.dropbox.
 
 ## Good to know
 
-- Folivai is a young personal project, so expect rough edges.
-- NovelUpdates has no official way for apps to connect, so Folivai reads its pages using your login. It can stop working if the site changes.
+- Atreides is a young personal project, so expect rough edges.
+- NovelUpdates has no official way for apps to connect, so Atreides reads its pages using your login. It can stop working if the site changes.
 - PDFs show as pages, so text size and fonts only apply to EPUBs and novels.
 - Password-protected PDFs can't be opened.
 
-Found a problem? [Open an issue](https://github.com/Practicedip13/folivai/issues) here, not with Mihon. Its team doesn't maintain Folivai.
+Found a problem? [Open an issue](https://github.com/Practicedip13/Atreides/issues) here, not with Mihon. Its team doesn't maintain Atreides.
 
 ## Credits
 
-Folivai stands on other people's open-source work:
+Atreides stands on other people's open-source work:
 
-- [Mihon](https://github.com/mihonapp/mihon) and Tachiyomi, the app Folivai is built from, and [everyone who contributed to it](https://github.com/mihonapp/mihon/graphs/contributors)
+- [Mihon](https://github.com/mihonapp/mihon) and Tachiyomi, the app Atreides is built from, and [everyone who contributed to it](https://github.com/mihonapp/mihon/graphs/contributors)
 - [LNReader](https://github.com/lnreader/lnreader), for the text reader and novel extensions
 - [Tsundoku](https://github.com/tsundoku-otaku/tsundoku), for the NovelUpdates tracker
 - [Open English WordNet](https://github.com/globalwordnet/english-wordnet), for the dictionary
 
-Folivai isn't affiliated with these projects or with any of the services and content providers it can connect to. It hosts no content.
+Atreides isn't affiliated with these projects or with any of the services and content providers it can connect to. It hosts no content.
 
 The books in the screenshots are public-domain classics.
 
