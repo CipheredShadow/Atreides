@@ -29,7 +29,7 @@ final class ReaderTests: XCTestCase {
         return url
     }
 
-    private func open(_ item: LibraryItem, in library: LibraryStore) -> TextReaderModel {
+    private func open(_ item: Atreides.LibraryItem, in library: LibraryStore) -> TextReaderModel {
         let style = ReaderStyle(theme: .paper, size: 19, spacing: 1.6, margin: 20, usesBookFont: true)
         let model = TextReaderModel(item: item, library: library, style: style)
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
