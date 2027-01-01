@@ -53,7 +53,7 @@ enum ReaderPage {
         for element in try document.body()?.select("*").array() ?? [] where element.isBlock() || element.tagName() == "br" {
             guard element.tagName() != "body", let next = element.nextSibling() else { continue }
             if let text = next as? TextNode, text.getWholeText().first?.isWhitespace == true { continue }
-            try element.after(TextNode("\n", ""))
+            _ = try element.after(TextNode("\n", ""))
         }
     }
 

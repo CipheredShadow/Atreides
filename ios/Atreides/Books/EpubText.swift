@@ -27,7 +27,8 @@ final class EpubText {
         let container = try Self.data("META-INF/container.xml", in: archive).map(Self.xml)
         packagePath = try container?.select("rootfile[full-path]").first()?.attr("full-path") ?? "OEBPS/content.opf"
         guard let data = try Self.data(packagePath, in: archive) else { throw CocoaError(.fileReadCorruptFile) }
-        package = try Self.xml(data)
+        let package = try Self.xml(data)
+        self.package = package
         let manifest = try package.select("manifest > item").array()
         items = Dictionary(try manifest.map { (try $0.attr("id"), $0) }, uniquingKeysWith: { first, _ in first })
 
