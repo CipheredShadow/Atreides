@@ -46,7 +46,7 @@ Atreides comes with no extensions and no content. You add your own.
 |---|:---:|:---:|:---:|
 | [MyAnimeList](https://myanimelist.net) | ✓ | ✓ | |
 | [AniList](https://anilist.co) | ✓ | ✓ | |
-| [NovelUpdates](https://www.novelupdates.com) | | ✓ | |
+| [NovelList](https://www.novellist.co) | | ✓ | |
 | [Hardcover](https://hardcover.app) | | | ✓ |
 
 There is also a yearly goal, a daily reading streak, half-star ratings, statistics, and import from Goodreads and StoryGraph.
@@ -74,7 +74,6 @@ If you publish your own version, register it with [Dropbox](https://www.dropbox.
 ## Good to know
 
 - Atreides is a young personal project, so expect rough edges.
-- NovelUpdates has no official way for apps to connect, so Atreides reads its pages using your login. It can stop working if the site changes.
 - PDFs show as pages, so text size and fonts only apply to EPUBs and novels.
 - Password-protected PDFs can't be opened.
 
@@ -86,7 +85,7 @@ Atreides stands on other people's open-source work:
 
 - [Mihon](https://github.com/mihonapp/mihon) and Tachiyomi, the app Atreides is built from, and [everyone who contributed to it](https://github.com/mihonapp/mihon/graphs/contributors)
 - [LNReader](https://github.com/lnreader/lnreader), for the text reader and novel extensions
-- [Tsundoku](https://github.com/tsundoku-otaku/tsundoku), for the NovelUpdates tracker
+- [Tsundoku](https://github.com/tsundoku-otaku/tsundoku), for the NovelList tracker
 - [Open English WordNet](https://github.com/globalwordnet/english-wordnet), for the dictionary
 
 Atreides isn't affiliated with these projects or with any of the services and content providers it can connect to. It hosts no content.
