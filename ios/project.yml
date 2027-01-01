@@ -1,0 +1,57 @@
+name: Atreides
+options:
+  bundleIdPrefix: app.atreides
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Atreides:
+    type: application
+    platform: iOS
+    sources:
+      - Atreides
+      - path: ../app/src/main/res/font/literata_regular.ttf
+        buildPhase: resources
+      - path: ../app/src/main/res/font/literata_semibold.ttf
+        buildPhase: resources
+      - path: ../data/src/main/assets/dictionary.dat
+        buildPhase: resources
+      - path: ../app/src/main/assets/novel-plugins/runtime.js
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.atreides.ios
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Atreides
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIAppFonts: [literata_regular.ttf, literata_semibold.ttf]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  AtreidesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AtreidesTests]
+    dependencies:
+      - target: Atreides
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Atreides:
+    build:
+      targets:
+        Atreides: all
+        AtreidesTests: [test]
+    test:
+      targets: [AtreidesTests]
