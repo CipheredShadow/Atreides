@@ -19,11 +19,11 @@ data class GithubRelease(
 )
 
 /**
- * Asset class containing asset name and download url.
+ * Asset class containing asset name and download url. The url for browsers doesn't take the login of an app.
  */
 @Serializable
 data class GitHubAsset(
     val name: String,
-    @SerialName("browser_download_url")
+    @SerialName("url")
     val downloadLink: String,
 )

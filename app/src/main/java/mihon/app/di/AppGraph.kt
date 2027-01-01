@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.updater.AppUpdateChecker
+import eu.kanade.tachiyomi.data.updater.GitHubLogin
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallActivity
 import eu.kanade.tachiyomi.network.JavaScriptEngine
@@ -111,6 +112,7 @@ interface AppGraph : ViewModelGraph {
     val imageSaver: ImageSaver
 
     val updateChecker: AppUpdateChecker
+    val gitHubLogin: GitHubLogin
 
     val trustExtension: TrustExtension
     val extensionStoreRepository: ExtensionStoreRepository

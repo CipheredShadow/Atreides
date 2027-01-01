@@ -3,9 +3,16 @@ package eu.kanade.presentation.more.settings.screen.about
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,13 +29,18 @@ import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.cardSegment
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.data.oauth.OAuthSession
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.isFossBuildType
 import eu.kanade.tachiyomi.util.system.isNightlyBuildType
+import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -45,6 +57,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import java.util.Locale
 import kotlin.time.Instant
 
@@ -57,7 +70,62 @@ fun AboutScreen() {
     var isCheckingUpdates by remember { mutableStateOf(false) }
     val crashLogUtil = remember { context.appGraph.crashLogUtil }
     val is24HourSystem = rememberIs24HourSystem()
-    val rowCount = if (updaterEnabled) 3 else 2
+    val gitHubLogin = remember { context.appGraph.gitHubLogin }
+    val isLoggedIn = gitHubLogin.tokens.collectAsState().value.isNotEmpty()
+    val showLogin = updaterEnabled && gitHubLogin.session.isConfigured
+    val rowCount = 2 + listOf(updaterEnabled, showLogin).count { it }
+    var deviceLogin by remember { mutableStateOf<OAuthSession.DeviceLogin?>(null) }
+    var loginJob by remember { mutableStateOf<Job?>(null) }
+
+    fun logIn(onLoggedIn: suspend () -> Unit = {}) {
+        if (loginJob?.isActive == true) return
+        loginJob = scope.launch {
+            try {
+                val login = gitHubLogin.session.startDevice()
+                deviceLogin = login
+                gitHubLogin.session.finishDevice(login)
+                deviceLogin = null
+                onLoggedIn()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e)
+                context.toast(e.message)
+            } finally {
+                deviceLogin = null
+            }
+        }
+    }
+
+    suspend fun checkForUpdates() {
+        isCheckingUpdates = true
+        checkVersion(
+            context = context,
+            onAvailableUpdate = { result ->
+                val updateRoute = NewUpdateRoute(
+                    versionName = result.release.version,
+                    changelogInfo = result.release.info,
+                    releaseLink = result.release.releaseLink,
+                    downloadLink = result.release.downloadLink,
+                )
+                navigator.push(updateRoute)
+            },
+            onFinish = {
+                isCheckingUpdates = false
+            },
+        )
+    }
+
+    deviceLogin?.let { login ->
+        GitHubLoginDialog(
+            code = login.userCode,
+            onOpen = {
+                context.copyToClipboard(login.userCode, login.userCode)
+                context.openInBrowser(login.verificationUri, forceDefaultBrowser = true)
+            },
+            onDismiss = { loginJob?.cancel() },
+        )
+    }
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -110,28 +178,23 @@ fun AboutScreen() {
                             }
                         },
                         onPreferenceClick = {
-                            if (!isCheckingUpdates) {
-                                scope.launch {
-                                    isCheckingUpdates = true
-
-                                    checkVersion(
-                                        context = context,
-                                        onAvailableUpdate = { result ->
-                                            val updateRoute = NewUpdateRoute(
-                                                versionName = result.release.version,
-                                                changelogInfo = result.release.info,
-                                                releaseLink = result.release.releaseLink,
-                                                downloadLink = result.release.downloadLink,
-                                            )
-                                            navigator.push(updateRoute)
-                                        },
-                                        onFinish = {
-                                            isCheckingUpdates = false
-                                        },
-                                    )
-                                }
+                            when {
+                                isCheckingUpdates -> Unit
+                                gitHubLogin.isNeeded -> logIn(onLoggedIn = ::checkForUpdates)
+                                else -> scope.launch { checkForUpdates() }
                             }
                         },
+                    )
+                }
+            }
+
+            if (showLogin) {
+                item {
+                    TextPreferenceWidget(
+                        modifier = Modifier.cardSegment(2, rowCount),
+                        title = stringResource(if (isLoggedIn) MR.strings.logout else MR.strings.login),
+                        subtitle = "GitHub",
+                        onPreferenceClick = { if (isLoggedIn) gitHubLogin.session.clear() else logIn() },
                     )
                 }
             }
@@ -145,6 +208,36 @@ fun AboutScreen() {
             }
         }
     }
+}
+
+@Composable
+private fun GitHubLoginDialog(
+    code: String,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(MR.strings.github_login_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(text = stringResource(MR.strings.github_login_message))
+                SelectionContainer {
+                    Text(text = code, style = MaterialTheme.typography.headlineMedium)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onOpen) {
+                Text(text = stringResource(MR.strings.github_login_open))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
+    )
 }
 
 /**
@@ -169,6 +262,9 @@ private suspend fun checkVersion(
                     context.toast(MR.strings.update_check_eol)
                 }
             }
+        } catch (e: HttpException) {
+            if (e.code == 404) context.toast(MR.strings.update_check_no_access) else context.toast(e.message)
+            logcat(LogPriority.ERROR, e)
         } catch (e: Exception) {
             context.toast(e.message)
             logcat(LogPriority.ERROR, e)

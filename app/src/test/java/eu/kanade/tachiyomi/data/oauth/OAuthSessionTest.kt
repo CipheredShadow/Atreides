@@ -57,6 +57,7 @@ class OAuthSessionTest {
             tokenUrl = "https://example.org/token",
             scope = "a b",
             issuer = "https://example.org",
+            deviceUrl = "https://example.org/device",
         ),
         tokensPreference = tokensPreference,
         pendingPreference = pendingPreference,
@@ -171,5 +172,51 @@ class OAuthSessionTest {
         shouldThrow<IOException> { session.request() }
         tokensPreference.get() shouldBe ""
         expirations shouldBe 1
+    }
+
+    @Test
+    fun `logs in once the code is typed on the site`() = runTest {
+        val answers = ArrayDeque(
+            listOf(
+                """{"error":"authorization_pending"}""",
+                tokens("access-1", "refresh-1"),
+            ),
+        )
+        respond = {
+            if (it.url.encodedPath == "/device") 200 to DEVICE_CODE else 200 to answers.removeFirst()
+        }
+        val session = session()
+        val login = session.startDevice()
+        login.userCode shouldBe "ABCD-1234"
+        session.finishDevice(login)
+
+        requests.last().form()["device_code"] shouldBe "device"
+        requests.last().header("Accept") shouldBe "application/json"
+        tokensPreference.get() shouldContain "refresh-1"
+    }
+
+    @Test
+    fun `stops waiting when the user says no`() = runTest {
+        respond = {
+            if (it.url.encodedPath == "/device") 200 to DEVICE_CODE else 200 to """{"error":"access_denied"}"""
+        }
+        val session = session()
+        shouldThrow<IOException> { session.finishDevice(session.startDevice()) }.message shouldContain "access_denied"
+        tokensPreference.get() shouldBe ""
+    }
+
+    @Test
+    fun `ends the login when a refusal comes as a success`() = runTest {
+        val session = session().also { it.login() }
+        now += 5.hours
+        respond = { 200 to """{"error":"bad_refresh_token"}""" }
+        shouldThrow<IOException> { session.request() }
+        tokensPreference.get() shouldBe ""
+        expirations shouldBe 1
+    }
+
+    private companion object {
+        const val DEVICE_CODE = """{"device_code":"device","user_code":"ABCD-1234",""" +
+            """"verification_uri":"https://example.org/enter","expires_in":900,"interval":0}"""
     }
 }

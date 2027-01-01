@@ -6,7 +6,6 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.parseAs
 import kotlinx.coroutines.Dispatchers
@@ -20,14 +19,14 @@ import tachiyomi.domain.release.service.ReleaseService
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class ReleaseServiceImpl(
-    private val networkService: NetworkHelper,
+    private val releaseClient: ReleaseClient,
     private val json: Json,
 ) : ReleaseService {
 
     override suspend fun latest(arguments: GetApplicationRelease.Arguments): Release? {
         val release = withContext(Dispatchers.IO) {
             with(json) {
-                networkService.client
+                releaseClient.client
                     .newCall(GET("https://api.github.com/repos/${arguments.repository}/releases/latest"))
                     .awaitSuccess()
                     .parseAs<GithubRelease>()

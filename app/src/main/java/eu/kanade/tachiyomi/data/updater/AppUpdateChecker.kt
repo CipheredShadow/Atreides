@@ -11,6 +11,7 @@ import tachiyomi.domain.release.interactor.GetApplicationRelease
 @Inject
 class AppUpdateChecker(
     private val getApplicationRelease: GetApplicationRelease,
+    private val gitHubLogin: GitHubLogin,
 ) {
 
     suspend fun checkForUpdate(forceCheck: Boolean = false): GetApplicationRelease.Result {
@@ -19,6 +20,8 @@ class AppUpdateChecker(
         //     return GetApplicationRelease.Result.OsTooOld
         // }
 
+        if (!forceCheck && gitHubLogin.isNeeded) return GetApplicationRelease.Result.NoNewUpdate
+
         return withContext(Dispatchers.IO) {
             val result = getApplicationRelease.await(
                 GetApplicationRelease.Arguments(
@@ -26,7 +29,7 @@ class AppUpdateChecker(
                     isNightlyBuildType,
                     BuildConfig.COMMIT_COUNT.toInt(),
                     BuildConfig.VERSION_NAME,
-                    GITHUB_REPO,
+                    BuildConfig.UPDATE_REPOSITORY,
                     forceCheck,
                 ),
             )
@@ -35,21 +38,3 @@ class AppUpdateChecker(
         }
     }
 }
-
-val GITHUB_REPO: String by lazy {
-    if (isNightlyBuildType) {
-        "mihonapp/mihon-preview"
-    } else {
-        "mihonapp/mihon"
-    }
-}
-
-val RELEASE_TAG: String by lazy {
-    if (isNightlyBuildType) {
-        "r${BuildConfig.COMMIT_COUNT}"
-    } else {
-        "v${BuildConfig.VERSION_NAME}"
-    }
-}
-
-val RELEASE_URL = "https://github.com/$GITHUB_REPO/releases/tag/$RELEASE_TAG"

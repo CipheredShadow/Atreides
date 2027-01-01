@@ -3,16 +3,17 @@ package eu.kanade.tachiyomi.data.oauth
 import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.util.PkceUtil
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.FormBody
+import okhttp3.Headers.Companion.headersOf
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.Response
 import tachiyomi.core.common.preference.Preference
 import java.io.IOException
 import kotlin.time.Clock
@@ -37,6 +38,7 @@ class OAuthSession(
     /**
      * @param clientId what the service knows the app by, empty while it isn't registered there.
      * @param issuer what the service has to call itself when it sends the user back, if it does.
+     * @param deviceUrl where to get a code the user types on the site of the service, if it logs in that way.
      */
     data class Config(
         val serviceName: String,
@@ -47,6 +49,7 @@ class OAuthSession(
         val scope: String,
         val extraParameters: Map<String, String> = emptyMap(),
         val issuer: String? = null,
+        val deviceUrl: String? = null,
     )
 
     // Sending a used refresh token a second time can end the whole login, so it's never repeated behind our back
@@ -99,11 +102,53 @@ class OAuthSession(
                 .add("code_verifier", pending.verifier)
                 .add("client_id", config.clientId)
                 .build()
-            tokenClient.newCall(POST(config.tokenUrl, body = form)).execute().use { response ->
+            tokenClient.newCall(POST(config.tokenUrl, ACCEPT_JSON, form)).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("${config.serviceName}: login failed (${response.code})")
-                val _ = save(response, refreshToken = null)
+                val _ = save(json.decodeFromString(response.body.string()), refreshToken = null)
             }
         }
+    }
+
+    /** @return the code to type on the site of the service. [finishDevice] waits until that is done. */
+    suspend fun startDevice(): DeviceLogin = withContext(Dispatchers.IO) {
+        check(isConfigured) { "${config.serviceName} has no client id" }
+        val url = checkNotNull(config.deviceUrl) { "${config.serviceName} has no login with a code" }
+        val form = FormBody.Builder().add("client_id", config.clientId).add("scope", config.scope).build()
+        tokenClient.newCall(POST(url, ACCEPT_JSON, form)).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("${config.serviceName}: login failed (${response.code})")
+            json.decodeFromString<DeviceLogin>(response.body.string())
+        }
+    }
+
+    suspend fun finishDevice(login: DeviceLogin) = withContext(Dispatchers.IO) {
+        val form = FormBody.Builder()
+            .add("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
+            .add("device_code", login.deviceCode)
+            .add("client_id", config.clientId)
+            .build()
+        val deadline = clock.now() + login.expiresIn.seconds
+        var interval = login.interval.seconds
+        while (clock.now() < deadline) {
+            delay(interval)
+            val received = try {
+                tokenClient.newCall(POST(config.tokenUrl, ACCEPT_JSON, form)).execute().use {
+                    json.decodeFromString<TokenResponse>(it.body.string())
+                }
+            } catch (_: IOException) {
+                // The connection can drop while the user is in the browser
+                continue
+            }
+            when (received.error) {
+                null -> {
+                    val _ = save(received, refreshToken = null)
+                    return@withContext
+                }
+                "authorization_pending" -> Unit
+                "slow_down" -> interval += SLOW_DOWN
+                else -> throw IOException("${config.serviceName}: ${received.errorDescription ?: received.error}")
+            }
+        }
+        throw IOException("${config.serviceName}: the code has expired")
     }
 
     fun clear() {
@@ -136,22 +181,28 @@ class OAuthSession(
             .add("refresh_token", refreshToken)
             .add("client_id", config.clientId)
             .build()
-        return tokenClient.newCall(POST(config.tokenUrl, body = form)).execute().use { response ->
+        return tokenClient.newCall(POST(config.tokenUrl, ACCEPT_JSON, form)).execute().use { response ->
             when {
-                response.isSuccessful -> save(response, refreshToken).accessToken
+                response.isSuccessful -> {
+                    val received = json.decodeFromString<TokenResponse>(response.body.string())
+                    // GitHub answers with 200 when it refuses too
+                    if (received.error != null) throw expire()
+                    save(received, refreshToken).accessToken
+                }
                 response.code == 400 || response.code == 401 -> throw expire()
                 else -> throw IOException("${config.serviceName}: could not renew the login (${response.code})")
             }
         }
     }
 
-    /** @param refreshToken the one to keep if [response] has no new one. */
-    private fun save(response: Response, refreshToken: String?): Tokens {
-        val received = json.decodeFromString<TokenResponse>(response.body.string())
+    /** @param refreshToken the one to keep if [received] has no new one. */
+    private fun save(received: TokenResponse, refreshToken: String?): Tokens {
         val tokens = Tokens(
-            accessToken = received.accessToken,
+            accessToken = received.accessToken ?: throw IOException("${config.serviceName}: login failed"),
             refreshToken = received.refreshToken ?: refreshToken,
-            expiresAt = (clock.now() + received.expiresIn.seconds).toEpochMilliseconds(),
+            expiresAt = received.expiresIn
+                ?.let { (clock.now() + it.seconds).toEpochMilliseconds() }
+                ?: Long.MAX_VALUE,
         )
         tokensPreference.set(json.encodeToString(tokens))
         return tokens
@@ -169,6 +220,15 @@ class OAuthSession(
         clock.now() >= Instant.fromEpochMilliseconds(expiresAt) - RENEW_AHEAD
 
     @Serializable
+    data class DeviceLogin(
+        @SerialName("device_code") val deviceCode: String,
+        @SerialName("user_code") val userCode: String,
+        @SerialName("verification_uri") val verificationUri: String,
+        @SerialName("expires_in") val expiresIn: Long,
+        val interval: Long = 5,
+    )
+
+    @Serializable
     private data class PendingLogin(val state: String, val verifier: String)
 
     @Serializable
@@ -176,12 +236,16 @@ class OAuthSession(
 
     @Serializable
     private data class TokenResponse(
-        @SerialName("access_token") val accessToken: String,
+        @SerialName("access_token") val accessToken: String? = null,
         @SerialName("refresh_token") val refreshToken: String? = null,
-        @SerialName("expires_in") val expiresIn: Long,
+        @SerialName("expires_in") val expiresIn: Long? = null,
+        val error: String? = null,
+        @SerialName("error_description") val errorDescription: String? = null,
     )
 
     private companion object {
         val RENEW_AHEAD = 5.minutes
+        val SLOW_DOWN = 5.seconds
+        val ACCEPT_JSON = headersOf("Accept", "application/json")
     }
 }

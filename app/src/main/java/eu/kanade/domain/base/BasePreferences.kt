@@ -45,4 +45,9 @@ class BasePreferences(
         Preference.appStateKey("skipped_app_update"),
         "",
     )
+
+    val gitHubTokens: Preference<String> = preferenceStore.getString(Preference.privateKey("github_tokens"), "")
+
+    val gitHubPendingLogin: Preference<String> =
+        preferenceStore.getString(Preference.privateKey("github_pending_login"), "")
 }

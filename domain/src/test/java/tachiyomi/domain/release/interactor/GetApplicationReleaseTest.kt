@@ -96,4 +96,28 @@ class GetApplicationReleaseTest {
 
         result shouldBe GetApplicationRelease.Result.NoNewUpdate
     }
+
+    @Test
+    fun `Only a higher version is an update`() = runTest {
+        isUpdate(installed = "0.21.4-8353", released = "v0.21.5") shouldBe true
+        isUpdate(installed = "0.21.9", released = "v0.21.10") shouldBe true
+        isUpdate(installed = "0.21.4", released = "v0.22") shouldBe true
+        isUpdate(installed = "0.21.4-8353", released = "v0.21.4") shouldBe false
+        isUpdate(installed = "0.22.0", released = "v0.21.5") shouldBe false
+        isUpdate(installed = "0.21.1", released = "v0.21") shouldBe false
+    }
+
+    private suspend fun isUpdate(installed: String, released: String): Boolean {
+        coEvery { releaseService.latest(any()) } returns Release(released, "info", "link", "link.apk")
+        val result = getApplicationRelease.await(
+            GetApplicationRelease.Arguments(
+                isFoss = false,
+                isNightly = false,
+                commitCount = 0,
+                versionName = installed,
+                repository = "test",
+            ),
+        )
+        return result is GetApplicationRelease.Result.NewUpdate
+    }
 }

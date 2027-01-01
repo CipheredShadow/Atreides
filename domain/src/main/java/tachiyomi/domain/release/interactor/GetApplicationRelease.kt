@@ -30,29 +30,22 @@ class GetApplicationRelease(
         versionName: String,
         versionTag: String,
     ): Boolean {
-        // Removes prefixes like "r" or "v"
-        val newVersion = versionTag.replace("[^\\d.]".toRegex(), "")
         return if (isNightly) {
-            // Nightly builds: based on releases in "mihonapp/mihon-preview" repo
-            // tagged as something like "r1234"
-            newVersion.toInt() > commitCount
+            // Nightly builds are tagged as something like "r1234"
+            versionTag.filter(Char::isDigit).toInt() > commitCount
         } else {
-            // Release builds: based on releases in "mihonapp/mihon" repo
-            // tagged as something like "v0.1.2"
-            val oldVersion = versionName.replace("[^\\d.]".toRegex(), "")
-
-            val newSemVer = newVersion.split(".").map { it.toInt() }
-            val oldSemVer = oldVersion.split(".").map { it.toInt() }
-
-            oldSemVer.forEachIndexed { index, i ->
-                if (newSemVer[index] > i) {
-                    return true
-                }
-            }
-
-            false
+            // Release builds are tagged as something like "v0.1.2"
+            val new = parseVersion(versionTag)
+            val old = parseVersion(versionName)
+            val change = List(maxOf(new.size, old.size)) { new.getOrElse(it) { 0 } - old.getOrElse(it) { 0 } }
+                .firstOrNull { it != 0 }
+            change != null && change > 0
         }
     }
+
+    /** The numbers of a version, without what is added for the kind of build, as in "0.1.2-8353". */
+    private fun parseVersion(version: String): List<Int> =
+        versionNumbers.find(version)?.value.orEmpty().split(".").mapNotNull { it.toIntOrNull() }
 
     data class Arguments(
         val isFoss: Boolean,
@@ -67,5 +60,9 @@ class GetApplicationRelease(
         data class NewUpdate(val release: Release) : Result
         data object NoNewUpdate : Result
         data object OsTooOld : Result
+    }
+
+    private companion object {
+        val versionNumbers = Regex("""\d+(\.\d+)*""")
     }
 }

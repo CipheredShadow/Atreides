@@ -1186,6 +1186,10 @@
     <string name="update_check_skip_message">Updates often contain bug fixes and security improvements. You won\'t be reminded about this version again, but you\'ll still be notified when a newer one is released.</string>
     <!-- reserved for future use -->
     <string name="update_check_eol">This Android version is no longer supported</string>
+    <string name="update_check_no_access">No release was found, or your GitHub account has no access to it</string>
+    <string name="github_login_title">Sign in to GitHub</string>
+    <string name="github_login_message">Updates are only for invited people. Enter this code on GitHub, then come back here.</string>
+    <string name="github_login_open">Copy code and open GitHub</string>
     <string name="update_check_no_new_updates">No new updates available</string>
 
     <!--UpdateCheck Notifications-->

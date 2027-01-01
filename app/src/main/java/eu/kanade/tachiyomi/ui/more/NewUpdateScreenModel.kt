@@ -13,9 +13,9 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.tachiyomi.data.updater.GitHubLogin
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import okhttp3.Headers.Companion.headersOf
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 
@@ -39,7 +40,7 @@ class NewUpdateScreenModel(
     @Assisted changelogInfo: String,
     @Assisted private val downloadLink: String,
     private val context: Context,
-    private val network: NetworkHelper,
+    private val gitHubLogin: GitHubLogin,
     private val preferences: BasePreferences,
 ) : ViewModel() {
 
@@ -95,7 +96,8 @@ class NewUpdateScreenModel(
             }
         }
 
-        val response = network.client.newCachelessCallWithProgress(GET(downloadLink), progressListener).awaitSuccess()
+        val request = GET(downloadLink, headersOf("Accept", "application/octet-stream"))
+        val response = gitHubLogin.client.newCachelessCallWithProgress(request, progressListener).awaitSuccess()
         response.body.source().saveTo(apkFile)
     }
 

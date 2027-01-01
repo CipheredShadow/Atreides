@@ -37,11 +37,15 @@ android {
     defaultConfig {
         applicationId = "app.folivai"
 
-        versionCode = 39
-        versionName = "0.21.3"
+        versionCode = 40
+        versionName = "0.21.4"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
+        val updateRepository = providers.gradleProperty("folivai.updateRepository").getOrElse("")
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"$updateRepository\"")
+        val githubClientId = providers.gradleProperty("folivai.githubClientId").getOrElse("")
+        buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
 
         val dropboxAppKey = providers.gradleProperty("folivai.dropboxAppKey").getOrElse("")
         buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
