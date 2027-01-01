@@ -57,12 +57,12 @@ Atreides restores `.tachibk` backups from Mihon. It installs next to Mihon as a 
 
 ## Get it
 
-Download the APK from the [latest release](https://github.com/Practicedip13/Atreides/releases/latest) and open it on your phone. It is a test build for 64-bit ARM phones, so Android may warn about an unknown developer.
+Download the APK from the [latest release](https://github.com/CipheredShadow/Atreides/releases/latest) and open it on your phone. It is a test build for 64-bit ARM phones, so Android may warn about an unknown developer.
 
 To build it yourself you need JDK 21 and the Android SDK:
 
 ```sh
-git clone https://github.com/Practicedip13/Atreides.git
+git clone https://github.com/CipheredShadow/Atreides.git
 cd Atreides
 ./gradlew :app:assembleDebug
 ```
@@ -77,7 +77,7 @@ If you publish your own version, register it with [Dropbox](https://www.dropbox.
 - PDFs show as pages, so text size and fonts only apply to EPUBs and novels.
 - Password-protected PDFs can't be opened.
 
-Found a problem? [Open an issue](https://github.com/Practicedip13/Atreides/issues) here, not with Mihon. Its team doesn't maintain Atreides.
+Found a problem? [Open an issue](https://github.com/CipheredShadow/Atreides/issues) here, not with Mihon. Its team doesn't maintain Atreides.
 
 ## Credits
 
