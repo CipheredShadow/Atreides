@@ -139,7 +139,7 @@ final class TextReaderModel: NSObject, ObservableObject {
         run("window.shownHighlights = \(json(String(decoding: data, as: UTF8.self))); window.paintHighlights && paintHighlights()")
     }
 
-    private func perform(_ action: ReaderWebView.Action) {
+    func perform(_ action: ReaderWebView.Action) {
         Task {
             guard let selection = try? await webView.evaluateJavaScript("takeSelection()") as? [String: Any],
                   let quote = selection["quote"] as? String

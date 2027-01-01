@@ -13,7 +13,7 @@ struct TodayView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("What will you read first?").font(.sectionTitle)
                         Text("Add an EPUB or PDF from your phone.").foregroundStyle(Palette.secondaryText)
-                        Button("Add books", action: openDiscover).buttonStyle(.borderedProminent)
+                        Button("Add books", action: openDiscover).buttonStyle(PrimaryButton())
                     }
                     .card()
                 }
@@ -56,7 +56,7 @@ struct TodayView: View {
                 if let author = item.author { Text(author).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1) }
                 ProgressView(value: Double(item.progress), total: Double(TextProgress.maximum))
                 Text("\(item.percent)% read").font(.caption).foregroundStyle(Palette.secondaryText)
-                Button("Continue") { library.open(item) }.buttonStyle(.borderedProminent)
+                Button("Continue") { library.open(item) }.buttonStyle(PrimaryButton())
             }
         }
         .card()

@@ -25,7 +25,7 @@ struct LibraryView: View {
             if shown.isEmpty {
                 VStack(spacing: 12) {
                     Text(search.isEmpty ? "No \(type.title.lowercased()) yet" : "Nothing found").font(.sectionTitle)
-                    if search.isEmpty { Button("Add books", action: openDiscover).buttonStyle(.borderedProminent) }
+                    if search.isEmpty { Button("Add books", action: openDiscover).buttonStyle(PrimaryButton()) }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 80)

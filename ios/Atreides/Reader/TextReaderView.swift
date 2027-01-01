@@ -40,6 +40,8 @@ struct TextReaderView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { buttons }
                 .toolbar(model.showsMenu ? .visible : .hidden, for: .navigationBar, .bottomBar)
+                .toolbarBackground(Color(UIColor(rgb: theme.colors.background)), for: .navigationBar, .bottomBar)
+                .toolbarBackground(.visible, for: .navigationBar, .bottomBar)
                 .statusBarHidden(!model.showsMenu)
         }
         .tint(Palette.primary)

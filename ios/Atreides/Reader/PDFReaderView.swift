@@ -50,7 +50,7 @@ private struct PDFPages: UIViewRepresentable {
         view.document = PDFDocument(url: url)
         let start = page
         DispatchQueue.main.async {
-            if let first = view.document?.page(at: start) { view.go(to: first) }
+            if start > 0, let first = view.document?.page(at: start) { view.go(to: first) }
             context.coordinator.observe(view)
         }
         return view

@@ -55,6 +55,18 @@ enum NavigationLook {
     }
 }
 
+struct PrimaryButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Palette.onPrimary)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 44)
+            .background(Palette.primary, in: Capsule())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
 struct Card: ViewModifier {
     func body(content: Content) -> some View {
         content
