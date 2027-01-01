@@ -17,8 +17,6 @@ targets:
       - Atreides
       - path: ../app/src/main/res/font/literata_regular.ttf
         buildPhase: resources
-      - path: ../app/src/main/res/font/literata_semibold.ttf
-        buildPhase: resources
       - path: ../data/src/main/assets/dictionary.dat
         buildPhase: resources
       - path: ../app/src/main/assets/novel-plugins/runtime.js

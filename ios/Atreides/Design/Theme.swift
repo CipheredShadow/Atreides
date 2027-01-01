@@ -15,8 +15,8 @@ enum Palette {
 }
 
 enum BookFont {
-    static let regular = ""
-    static let semibold = ""
+    static let regular = "Literata-Regular"
+    static let semibold = "Literata-Semi600"
 }
 
 extension Font {
