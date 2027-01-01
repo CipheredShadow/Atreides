@@ -43,6 +43,13 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Book
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [org.idpf.epub-container, com.adobe.pdf]
         UIAppFonts: [literata_regular.ttf, literata_semibold.ttf]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

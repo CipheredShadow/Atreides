@@ -40,17 +40,25 @@ jobs:
           xcrun simctl boot "$DEVICE" || true
           xcrun simctl bootstatus "$DEVICE"
           xcrun simctl install "$DEVICE" build/sim/Build/Products/Debug-iphonesimulator/Atreides.app
+          python3 ci/sample_books.py "$(xcrun simctl get_app_container "$DEVICE" app.atreides.ios data)/Documents"
+          shot() {
+            NAME=$1; shift
+            xcrun simctl launch --terminate-running-process "$DEVICE" app.atreides.ios "$@"
+            sleep 5
+            xcrun simctl io "$DEVICE" screenshot "shots/$NAME.png"
+          }
+          xcrun simctl ui "$DEVICE" appearance light
+          shot first -tab library
+          shot epub -open "Treasure Island"
+          shot pdf -open "A sample PDF"
           for LOOK in light dark; do
             xcrun simctl ui "$DEVICE" appearance $LOOK
-            for TAB in today library discover you; do
-              xcrun simctl launch --terminate-running-process "$DEVICE" app.atreides.ios -tab $TAB
-              sleep 4
-              xcrun simctl io "$DEVICE" screenshot "shots/$LOOK-$TAB.png"
-            done
+            for TAB in today library discover you; do shot "$LOOK-$TAB" -tab $TAB; done
           done
       - name: Build for iPhone
         run: |
-          xcodebuild build -project Atreides.xcodeproj -scheme Atreides -configuration Release -destination "generic/platform=iOS" -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO | grep -E "error:|BUILD"
+          xcodebuild build -project Atreides.xcodeproj -scheme Atreides -configuration Release -destination "generic/platform=iOS" -derivedDataPath build/device CODE_SIGNING_ALLOWED=NO | tee device.log | grep -E "error:|BUILD" || true
+          grep -q "BUILD SUCCEEDED" device.log
           mkdir -p Payload
           cp -R build/device/Build/Products/Release-iphoneos/Atreides.app Payload/
           zip -qry Atreides.ipa Payload

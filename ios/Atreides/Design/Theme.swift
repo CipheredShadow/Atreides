@@ -40,3 +40,30 @@ extension UIColor {
         )
     }
 }
+
+enum NavigationLook {
+    static func apply() {
+        let look = UINavigationBarAppearance()
+        look.configureWithTransparentBackground()
+        look.backgroundColor = UIColor(Palette.background)
+        let color = UIColor(Palette.text)
+        look.largeTitleTextAttributes = [.font: UIFont(name: BookFont.semibold, size: 32) as Any, .foregroundColor: color]
+        look.titleTextAttributes = [.font: UIFont(name: BookFont.semibold, size: 17) as Any, .foregroundColor: color]
+        UINavigationBar.appearance().standardAppearance = look
+        UINavigationBar.appearance().scrollEdgeAppearance = look
+        UINavigationBar.appearance().compactAppearance = look
+    }
+}
+
+struct Card: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+extension View {
+    func card() -> some View { modifier(Card()) }
+}
