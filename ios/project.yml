@@ -9,6 +9,13 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1,2"
+packages:
+  SwiftSoup:
+    url: https://github.com/scinfu/SwiftSoup
+    from: 2.7.0
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation
+    from: 0.9.19
 targets:
   Atreides:
     type: application
@@ -17,10 +24,15 @@ targets:
       - Atreides
       - path: ../app/src/main/res/font/literata_regular.ttf
         buildPhase: resources
+      - path: ../app/src/main/res/font/literata.ttf
+        buildPhase: resources
       - path: ../data/src/main/assets/dictionary.dat
         buildPhase: resources
       - path: ../app/src/main/assets/novel-plugins/runtime.js
         buildPhase: resources
+    dependencies:
+      - package: SwiftSoup
+      - package: ZIPFoundation
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.atreides.ios
@@ -42,6 +54,7 @@ targets:
     sources: [AtreidesTests]
     dependencies:
       - target: Atreides
+      - package: ZIPFoundation
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
